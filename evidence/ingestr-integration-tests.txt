@@ -1,0 +1,5 @@
+--- PASS: TestOmnigraphAppendMergeAndReadBack (0.08s)
+--- PASS: TestOmnigraphRefusesWhatItCannotDoSafely (0.01s)
+--- PASS: TestOmnigraphReplaceVectorNodeAndEdgeLoad (0.15s)
+PASS
+ok  	github.com/bruin-data/ingestr/tests/integration	0.374s

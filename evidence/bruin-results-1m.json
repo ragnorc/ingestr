@@ -1,0 +1,74 @@
+{
+ "n": 1000000,
+ "phases": {
+  "append_account": {
+   "seconds": 2.61,
+   "rows": 100000,
+   "rows_per_s": 38299,
+   "ok": true
+  },
+  "append_contact": {
+   "seconds": 45.21,
+   "rows": 1000000,
+   "rows_per_s": 22120,
+   "ok": true
+  },
+  "append_edge_worksat": {
+   "seconds": 48.78,
+   "rows": 1000000,
+   "rows_per_s": 20501,
+   "ok": true
+  },
+  "append_doc_vector8": {
+   "seconds": 41.48,
+   "rows": 1000000,
+   "rows_per_s": 24110,
+   "ok": true
+  },
+  "merge_contact_20pct": {
+   "seconds": 5.1,
+   "rows": 200000,
+   "rows_per_s": 39229,
+   "ok": true
+  },
+  "extract_full_contact": {
+   "seconds": 8.63,
+   "rows": 1100000,
+   "rows_per_s": 127475,
+   "ok": true
+  },
+  "extract_incremental_changed": {
+   "seconds": 29.68,
+   "rows": 200000,
+   "rows_per_s": 6738,
+   "ok": true
+  },
+  "extract_full_edge_worksat": {
+   "seconds": 4.51,
+   "rows": 1000000,
+   "rows_per_s": 221864,
+   "ok": true
+  },
+  "replace_edge_worksat": {
+   "seconds": 32.32,
+   "rows": 1000000,
+   "rows_per_s": 30940,
+   "ok": true
+  },
+  "replace_doc_leaf_node": {
+   "seconds": 28.86,
+   "rows": 1000000,
+   "rows_per_s": 34644,
+   "ok": true
+  },
+  "replace_contact_refused": {
+   "seconds": 0.51,
+   "rows": 0,
+   "rows_per_s": 0,
+   "ok": false,
+   "error": "[01:38:22] >> Error: ingestion failed: failed to prepare table: replace of node type Contact is refused: edge type WorksAt holds 1000000 edges that reference it, and Omnigraph rejects a load that removes an endpoint of a committed edge; replace WorksAt first (or empty it), or use merge"
+  }
+ },
+ "rss_peak_mb": 7664,
+ "final_counts": "{'Mentions': 0, 'WorksAt': 1000000, 'Account': 100000, 'Contact': 1100000, 'Doc': 1000000, 'Note': 0}"
+}

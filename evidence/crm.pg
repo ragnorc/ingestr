@@ -1,0 +1,39 @@
+node Account {
+  account_id: String @key
+  name: String
+  tier: enum(free, pro, enterprise)
+  updated_at: DateTime
+}
+
+node Contact {
+  contact_id: String @key
+  email: String?
+  score: F64?
+  tags: [String]?
+  updated_at: DateTime
+}
+
+node Doc {
+  doc_id: String @key
+  title: String
+  embedding: Vector(8)
+  updated_at: DateTime
+}
+
+node Note {
+  body: String
+}
+
+edge WorksAt: Contact -> Account @card(0..) {
+  role: String?
+  @key(@src, @dst)
+}
+
+edge Mentions: Contact -> Account @card(0..) {
+  weight: I32?
+}
+
+edge DocOf: Doc -> Account @card(0..) {
+  role: String?
+  @key(@src, @dst)
+}

@@ -1,0 +1,12 @@
+name: og.merge_contact
+type: ingestr
+connection: omnigraph-default
+parameters:
+  source_connection: duckdb-default
+  source_table: 'main.contact_merge'
+  destination: omnigraph
+  destination_table: Contact
+  incremental_strategy: merge
+columns:
+  - name: contact_id
+    primary_key: true

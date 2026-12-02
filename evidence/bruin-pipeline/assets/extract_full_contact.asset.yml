@@ -1,0 +1,8 @@
+name: main.extract_full_contact
+type: ingestr
+connection: duckdb-out
+parameters:
+  source_connection: omnigraph-default
+  source_table: Contact
+  destination: duckdb
+  incremental_strategy: replace

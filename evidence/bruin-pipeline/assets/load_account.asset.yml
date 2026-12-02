@@ -1,0 +1,10 @@
+name: og.load_account
+type: ingestr
+connection: omnigraph-default
+parameters:
+  source_connection: duckdb-default
+  source_table: 'main.account'
+  destination: omnigraph
+  destination_table: Account
+  incremental_strategy: append
+

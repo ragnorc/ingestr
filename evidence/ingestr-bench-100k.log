@@ -1,0 +1,12 @@
+append_account {'seconds': 0.79, 'rows': 10000, 'rows_per_s': 12620, 'ok': True}
+append_contact {'seconds': 2.42, 'rows': 100000, 'rows_per_s': 41278, 'ok': True}
+append_edge_worksat {'seconds': 2.29, 'rows': 100000, 'rows_per_s': 43686, 'ok': True}
+append_doc_vector8 {'seconds': 2.5, 'rows': 100000, 'rows_per_s': 40073, 'ok': True}
+merge_contact_20pct {'seconds': 0.94, 'rows': 20000, 'rows_per_s': 21331, 'ok': True}
+extract_full_contact {'seconds': 1.72, 'rows': 110000, 'rows_per_s': 63928, 'ok': True}
+extract_incremental_changed {'seconds': 2.74, 'rows': 20000, 'rows_per_s': 7311, 'ok': True}
+extract_full_edge_worksat {'seconds': 1.06, 'rows': 100000, 'rows_per_s': 94762, 'ok': True}
+replace_edge_worksat {'seconds': 9.49, 'rows': 100000, 'rows_per_s': 10543, 'ok': True}
+replace_doc_leaf_node {'seconds': 11.11, 'rows': 100000, 'rows_per_s': 9004, 'ok': True}
+replace_contact_refused {'seconds': 0.63, 'rows': 0, 'rows_per_s': 0, 'ok': False, 'error': 'Error: ingestion failed: failed to prepare table: replace of node type Contact is refused: edge type WorksAt holds 100000 edges that reference it, and Omnigraph rejects a load that removes an endpoint of a committed edge; replace WorksAt first (or empty it), or use merge'}
+{'Mentions': 0, 'WorksAt': 100000, 'Account': 10000, 'Contact': 110000, 'Doc': 100000, 'Note': 0} rss 710

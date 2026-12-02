@@ -1,0 +1,12 @@
+--- PASS: TestConfig_GetIngestrURI (0.00s)
+ok  	github.com/bruin-data/bruin/pkg/omnigraph	0.010s
+--- PASS: TestConfig_AddConnectionWithMaxConcurrentAssets (0.00s)
+--- PASS: TestAPIKeyConnectionsAddDeleteAndMerge (0.00s)
+--- PASS: TestConfig_AddConnectionRejectsInvalidMaxConcurrentAssets (0.00s)
+--- PASS: TestConnections_MergeFrom (0.01s)
+--- PASS: TestDeleteConnection (0.01s)
+--- PASS: TestConfig_AddConnection (0.01s)
+--- PASS: TestConnectionSensitiveTagsComplete (0.02s)
+ok  	github.com/bruin-data/bruin/pkg/config	0.040s
+--- PASS: Test_AddOmnigraphConnectionFromConfig (0.00s)
+ok  	github.com/bruin-data/bruin/pkg/connection	0.034s

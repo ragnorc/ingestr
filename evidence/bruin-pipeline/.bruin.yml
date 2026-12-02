@@ -1,0 +1,16 @@
+default_environment: default
+environments:
+  default:
+    connections:
+      omnigraph:
+        - name: omnigraph-default
+          host: 127.0.0.1
+          port: 8080
+          graph: crm
+          secure: "false"
+          token: tok
+      duckdb:
+        - name: duckdb-default
+          path: /src/ogtest/bruinproj/src.duckdb
+        - name: duckdb-out
+          path: /src/ogtest/bruinproj/out.duckdb

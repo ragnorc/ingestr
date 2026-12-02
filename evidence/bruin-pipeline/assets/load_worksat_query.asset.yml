@@ -1,0 +1,17 @@
+name: og.load_worksat_query
+type: ingestr
+connection: omnigraph-default
+depends:
+  - og.load_account
+  - og.load_contact
+parameters:
+  source_connection: duckdb-default
+  source_table: "query:select _from, _to, role from main.worksat"
+  destination: omnigraph
+  destination_table: WorksAt
+  incremental_strategy: merge
+columns:
+  - name: _from
+    primary_key: true
+  - name: _to
+    primary_key: true

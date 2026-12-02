@@ -1,0 +1,10 @@
+name: og.load_contact
+type: ingestr
+connection: omnigraph-default
+parameters:
+  source_connection: duckdb-default
+  source_table: 'main.contact'
+  destination: omnigraph
+  destination_table: Contact
+  incremental_strategy: append
+

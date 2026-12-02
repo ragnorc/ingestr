@@ -1,0 +1,12 @@
+name: main.extract_incremental_contact
+type: ingestr
+connection: duckdb-out
+parameters:
+  source_connection: omnigraph-default
+  source_table: Contact
+  destination: duckdb
+  incremental_strategy: merge
+  incremental_key: updated_at
+columns:
+  - name: contact_id
+    primary_key: true

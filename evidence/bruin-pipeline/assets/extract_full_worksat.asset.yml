@@ -1,0 +1,8 @@
+name: main.extract_full_worksat
+type: ingestr
+connection: duckdb-out
+parameters:
+  source_connection: omnigraph-default
+  source_table: WorksAt
+  destination: duckdb
+  incremental_strategy: replace

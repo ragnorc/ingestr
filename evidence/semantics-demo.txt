@@ -1,0 +1,104 @@
+== append, then the same append again (refused, not duplicated)
+
+$ ingestr ingest ... parquet://data/account_1k.parquet x Account append
+│ Total Rows     │         1,000 │
+Ingestion completed successfully!
+
+$ ingestr ingest ... parquet://data/account_1k.parquet x Account append
+│ Total Rows     │         1,000 │
+Error: ingestion failed: failed to write data: commit 1 (1000 Account rows, mode append) failed: omnigraph 409 key_conflict: node type 'Account' already has id 'a0' (effects=none, action=refresh)
+{'DocOf': 0, 'Mentions': 0, 'WorksAt': 0, 'Account': 1000, 'Contact': 0, 'Doc': 0, 'Note': 0}
+
+== merge is idempotent
+
+$ ingestr ingest ... parquet://data/account_1k.parquet x Account merge --primary-key account_id
+│ Total Rows     │         1,000 │
+Ingestion completed successfully!
+
+$ ingestr ingest ... parquet://data/account_1k.parquet x Account merge --primary-key account_id
+│ Total Rows     │         1,000 │
+Ingestion completed successfully!
+{'DocOf': 0, 'Mentions': 0, 'WorksAt': 0, 'Account': 1000, 'Contact': 0, 'Doc': 0, 'Note': 0}
+
+== edges: nodes first, then a keyed edge; merge twice leaves 1000
+
+$ ingestr ingest ... parquet://data/contact_1k.parquet x Contact append
+│ Total Rows     │         1,000 │
+Ingestion completed successfully!
+
+$ ingestr ingest ... parquet://data/worksat_1k.parquet x WorksAt merge --primary-key _from --primary-key _to
+│ Total Rows     │         1,000 │
+Ingestion completed successfully!
+
+$ ingestr ingest ... parquet://data/worksat_1k.parquet x WorksAt merge --primary-key _from --primary-key _to
+│ Total Rows     │         1,000 │
+Ingestion completed successfully!
+{'DocOf': 0, 'Mentions': 0, 'WorksAt': 1000, 'Account': 1000, 'Contact': 1000, 'Doc': 0, 'Note': 0}
+
+== keyless edge: append works (generated ids), merge is refused because it would duplicate
+
+$ ingestr ingest ... parquet://data/mentions_5.parquet x Mentions append
+│ Total Rows     │          5 │
+Ingestion completed successfully!
+
+$ ingestr ingest ... parquet://data/mentions_5.parquet x Mentions merge
+│ Total Rows     │        0 │
+Error: ingestion failed: failed to prepare table: merge into edge type Mentions is refused: it has no @key(@src, @dst), so every merge would insert a duplicate edge; declare the key when the edge type is created, or use replace
+
+== replace a node type that edges reference (refused)
+
+$ ingestr ingest ... parquet://data/account_1k.parquet x Account replace
+│ Total Rows     │        0 │
+Error: ingestion failed: failed to prepare table: replace of node type Account is refused: edge type WorksAt holds 1000 edges that reference it, and Omnigraph rejects a load that removes an endpoint of a committed edge; replace WorksAt first (or empty it), or use merge
+
+== replace an edge type (staging branch, atomic)
+
+$ ingestr ingest ... parquet://data/worksat_1k.parquet x WorksAt replace
+│ Total Rows     │         1,000 │
+Ingestion completed successfully!
+{'DocOf': 0, 'Mentions': 5, 'WorksAt': 1000, 'Account': 1000, 'Contact': 1000, 'Doc': 0, 'Note': 0}
+{"branches":["main"]}
+
+== partial merge: source lacks the email property (refused), then accepted with allow_partial_merge
+
+$ ingestr ingest ... parquet://data/contact_noemail_1k.parquet x Contact merge --primary-key contact_id
+│ Total Rows     │        0 │
+Error: ingestion failed: failed to prepare table: merge into Contact without the properties [email] is refused: Omnigraph merge replaces the whole entity, so the omitted properties would be erased on every matched row; select them, or add allow_partial_merge=true to accept the erasure
+
+$ ingestr ingest ... parquet://data/contact_noemail_1k.parquet x Contact merge --primary-key contact_id
+│ Total Rows     │         1,000 │
+Ingestion completed successfully!
+
+== vector column
+
+$ ingestr ingest ... parquet://data/doc_1k.parquet x Doc append
+│ Total Rows     │         1,000 │
+Ingestion completed successfully!
+{"query_name":"p","target":{"branch":"main","snapshot":null},"row_count":1,"columns":["n.doc_id","n.embedding"],"rows":[{"n.doc_id":"d0","n.embedding":[0.47318864,0.51182157,0.7551675,0.95046365,0.034852505,0.14415956,0.8229436,0.9486494]}],"graph_co
+
+== no strategy, unknown type
+Error: incremental-strategy omnigraph has no default write strategy; pass --incremental-strategy explicitly (merge, append, update, delete, or replace — note replace mirrors the target and removes records not in the source)
+
+$ ingestr ingest ... parquet://data/contact_1k.parquet x Nope append
+│ Total Rows     │        0 │
+Error: ingestion failed: failed to prepare table: type "Nope" is not declared in the graph schema (declared: Account, Contact, Doc, Note, WorksAt, Mentions, DocOf); Omnigraph needs the schema applied before a load
+
+== lost response on commit 2 of a 20,000-row append (proxy applies it, drops the reply)
+2026-12-02T02:01:33.758Z	DEBUG	[PARQUET-SRC] Total: 20000 rows in 1 batches from 1 file(s), read time: 13.431283ms
+2026-12-02T02:01:34.414Z	DEBUG	[OMNIGRAPH DEST] Contact: 20000 rows in 3 commits
+│ Total Rows     │        20,000 │
+dropping response of load #2
+{'DocOf': 0, 'Mentions': 0, 'WorksAt': 0, 'Account': 0, 'Contact': 20000, 'Doc': 0, 'Note': 0}
+
+== lost response on a replace (chunk 2 of the staging load is replayed)
+2026-12-02T02:01:39.242Z	DEBUG	[PARQUET-SRC] Total: 20000 rows in 1 batches from 1 file(s), read time: 12.507956ms
+2026-12-02T02:01:40.893Z	DEBUG	[OMNIGRAPH DEST] Contact: 20000 rows in 3 commits
+│ Total Rows     │        20,000 │
+dropping response of load #2
+{'DocOf': 0, 'Mentions': 0, 'WorksAt': 0, 'Account': 1000, 'Contact': 20000, 'Doc': 0, 'Note': 0}
+
+== atomic merge that fails on row 16384 leaves the target untouched; non-atomic leaves a prefix
+Error: ingestion failed: failed to write data: Contact.score row 16384: NaN cannot be stored as JSON
+{'DocOf': 0, 'Mentions': 0, 'WorksAt': 0, 'Account': 0, 'Contact': 0, 'Doc': 0, 'Note': 0}
+Error: ingestion failed: failed to write data: Contact.score row 16384: NaN cannot be stored as JSON
+{'DocOf': 0, 'Mentions': 0, 'WorksAt': 0, 'Account': 0, 'Contact': 16384, 'Doc': 0, 'Note': 0}
